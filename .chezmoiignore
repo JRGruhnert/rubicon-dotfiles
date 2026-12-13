@@ -1,0 +1,9 @@
+# Paths owned by Rubicon OS or by a service. Overwriting them is destructive:
+# ~/.config/syncthing/config.xml IS the device identity, ~/.local/share/dsh holds
+# the agent's credentials, and the rubicon-*-off markers are the panel toggles.
+.config/syncthing/
+.local/share/dsh/
+.config/rubicon-sync-off
+.config/rubicon-agent-off
+Sync/
+.var/app/

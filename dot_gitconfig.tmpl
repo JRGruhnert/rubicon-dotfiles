@@ -1,0 +1,13 @@
+{{- if .email }}
+[user]
+    email = {{ .email | quote }}
+{{- if .name }}
+    name = {{ .name | quote }}
+{{- end }}
+{{- end }}
+[init]
+    defaultBranch = main
+[fetch]
+    prune = true
+[pull]
+    rebase = true

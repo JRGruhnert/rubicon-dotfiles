@@ -1,0 +1,12 @@
+# Rubicon OS: zsh basics. zsh and zoxide both ship in the image; this file wires them up.
+# Delete it if you would rather keep bash.
+HISTFILE=~/.zsh_history
+HISTSIZE=10000
+SAVEHIST=10000
+setopt SHARE_HISTORY HIST_IGNORE_ALL_DUPS
+
+# zoxide: cd by frecency (the binary ships in the image, the hook comes from here)
+eval "$(zoxide init zsh)"
+
+alias ls='ls --color=auto'
+alias ll='ls -l'
