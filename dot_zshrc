@@ -1,12 +1,45 @@
-# Rubicon OS: zsh basics. zsh and zoxide both ship in the image; this file wires them up.
-# Delete it if you would rather keep bash.
-HISTFILE=~/.zsh_history
+# --- history ----------------------------------------------------------------
+HISTFILE=$HOME/.zsh_history
 HISTSIZE=10000
 SAVEHIST=10000
-setopt SHARE_HISTORY HIST_IGNORE_ALL_DUPS
+setopt HIST_IGNORE_ALL_DUPS HIST_IGNORE_SPACE HIST_REDUCE_BLANKS SHARE_HISTORY
 
-# zoxide: cd by frecency (the binary ships in the image, the hook comes from here)
-eval "$(zoxide init zsh)"
+# --- completion (zsh ships git completion itself: _git) ---------------------
+autoload -Uz colors && colors
+autoload -Uz compinit && compinit
+zstyle ':completion:*' menu select
+zstyle ':completion:*' matcher-list 'm:{a-zA-Z}={A-Za-z}'      # case-insensitive
+zstyle ':completion:*' list-colors ${(s.:.)LS_COLORS}
 
+# --- up/down search history by prefix, not just recall ----------------------
+autoload -Uz up-line-or-beginning-search down-line-or-beginning-search
+zle -N up-line-or-beginning-search
+zle -N down-line-or-beginning-search
+[[ -n "${key[Up]}" ]] && bindkey "${key[Up]}" up-line-or-beginning-search
+[[ -n "${key[Down]}" ]] && bindkey "${key[Down]}" down-line-or-beginning-search
+
+# --- prompt: robbyrussell's look, from vcs_info -----------------------------
+#    ➜  folder  git:(branch✗)     green ➜ when the last command succeeded
+setopt PROMPT_SUBST
+autoload -Uz vcs_info
+zstyle ':vcs_info:git:*' check-for-changes true
+zstyle ':vcs_info:git:*' unstagedstr '%F{blue}✗'
+zstyle ':vcs_info:git:*' stagedstr '%F{blue}✗'
+zstyle ':vcs_info:git:*' formats '%F{blue}git:(%F{red}%b%u%c%F{blue})%f'
+precmd_functions+=(vcs_info)
+PROMPT='%(?:%F{green}➜%f:%F{red}➜%f) %F{cyan}%c%f${vcs_info_msg_0_:+ ${vcs_info_msg_0_}} '
+
+# --- navigation -------------------------------------------------------------
+alias ..='cd ..'
+alias ...='cd ../..'
+alias -- -='cd -'
+alias d='dirs -v | head -10'
+take() { mkdir -p "$1" && cd "$1"; }
+mkcd() { take "$@"; }
+
+# --- colours ----------------------------------------------------------------
+eval "$(dircolors --sh /etc/DIR_COLORS)"
 alias ls='ls --color=auto'
-alias ll='ls -l'
+
+# --- the one tool the image adds --------------------------------------------
+eval "$(zoxide init zsh)"
